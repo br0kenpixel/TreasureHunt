@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a89e010879f75e347b573863d60ed544, type: 3}
+  m_Name: Key
+  m_EditorClassIdentifier: Assembly-CSharp::ARQuest.ItemDefinition
+  id: key
+  displayName: Key
+  icon: {fileID: 0}
+  worldPrefab: {fileID: 7263599597156825442, guid: 2a906369833503f45875df6421034886, type: 3}
+  stackable: 1
