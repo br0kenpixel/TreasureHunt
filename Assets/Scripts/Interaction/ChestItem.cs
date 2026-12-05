@@ -103,10 +103,13 @@ namespace ARQuest
 
             yield return new WaitForSeconds(m_RewardDelay);
             SpawnReward();
+            Destroy(gameObject);
         }
 
         void SpawnReward()
         {
+            GameScore.AddPoint();
+
             if (!m_Reward)
                 return;
 

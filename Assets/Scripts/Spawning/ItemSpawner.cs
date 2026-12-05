@@ -152,7 +152,32 @@ namespace ARQuest
         }
 
         // ---------------------------------------------------------------- internals
+        public bool HasDetectedGroundAt(float distance, float angleDegrees = 0f)
+        {
+            if (!m_Camera || !m_RaycastManager)
+                return false;
 
+            float cameraY = m_Camera.transform.position.y;
+            Vector3 point = GetSpawnPose(distance, angleDegrees).position;
+            Vector3 origin = new Vector3(point.x, cameraY + 0.5f, point.z);
+
+            if (!m_RaycastManager.Raycast(
+                    new Ray(origin, Vector3.down),
+                    s_Hits,
+                    TrackableType.PlaneWithinPolygon))
+            {
+                return false;
+            }
+
+            foreach (var hit in s_Hits)
+            {
+                if (IsGround(hit.trackable as ARPlane, cameraY))
+                    return true;
+            }
+
+            return false;
+        }
+        
         float FindGroundHeight(Vector3 point, float cameraY)
         {
             if (m_RaycastManager)

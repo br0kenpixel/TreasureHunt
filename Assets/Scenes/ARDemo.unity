@@ -275,7 +275,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &436358033
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1142,6 +1142,7 @@ GameObject:
   - component: {fileID: 1752760377}
   - component: {fileID: 1752760376}
   - component: {fileID: 1752760375}
+  - component: {fileID: 1752760379}
   m_Layer: 0
   m_Name: GameController
   m_TagString: Untagged
@@ -1156,7 +1157,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1752760374}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2ad291eed9089fb48a4d01a225866e1f, type: 3}
   m_Name: 
@@ -1167,7 +1168,7 @@ MonoBehaviour:
   m_KeyDistance: 2
   m_KeyAngle: -25
   m_KeyInteractionDistance: 1.2
-  m_ChestPrefab: {fileID: 3679625362572225724, guid: b2c88957ad62b0144886f76d78f5ef7d, type: 3}
+  m_ChestPrefab: {fileID: 3609407761283190997, guid: b5c1413245acb9a4caaa28d8994e4dcf, type: 3}
   m_ChestDistance: 4
   m_ChestAngle: 25
   m_ChestInteractionDistance: 1.5
@@ -1235,6 +1236,24 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1752760379
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1752760374}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50aef37e41325f444bf6e47900fc77be, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ARQuest.ARSceneController
+  interactionUI: {fileID: 1694676317}
+  maxWaitForFloor: 20
+  testChestPrefab: {fileID: 3609407761283190997, guid: b5c1413245acb9a4caaa28d8994e4dcf, type: 3}
+  testChestDistance: 3
+  testKey: {fileID: 11400000, guid: c3b2e8f3b3b50664f85f6f7337259bea, type: 2}
+  Test: 1
 --- !u!1 &1837794041
 GameObject:
   m_ObjectHideFlags: 0
