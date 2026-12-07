@@ -38,6 +38,8 @@ namespace ARQuest
                 return false;
 
             items[itemId] = count - 1;
+            Changed?.Invoke();
+
             return true;
         }
 

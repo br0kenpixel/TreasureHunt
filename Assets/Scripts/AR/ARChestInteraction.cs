@@ -38,10 +38,14 @@ public class ARChestInteraction : MonoBehaviour
         if (Physics.Raycast(ray, out RaycastHit hit) &&
             hit.collider.GetComponentInParent<ARChestInteraction>() == this)
         {
-            Debug.Log("[ARChest] Truhlica trafená.", this);
-            Destroy(gameObject);
-            PlayerStats.AddTreasure();
+            if (!PlayerStats.TryUseItem(PlayerStats.RedKey))
+            {
+                Debug.Log("[ARChest] Na otvorenie potrebuješ kľúč.", this);
+                return;
+            }
 
+            PlayerStats.AddTreasure();
+            Destroy(gameObject);
         }
     }
 }
