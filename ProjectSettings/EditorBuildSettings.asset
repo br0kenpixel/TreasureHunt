@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/ARItem.unity
+    guid: 5083e4a242cc51f43a7a6ca6c87a8e5b
+  - enabled: 1
     path: Assets/Scenes/ARDemo.unity
     guid: a0e632e31045dc545b6512544adc9881
   - enabled: 1
