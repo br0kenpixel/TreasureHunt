@@ -54,10 +54,18 @@ public class MapView : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, ID
     [Tooltip("Width/height of the player marker, in canvas units")]
     [Min(4)] public float playerMarkerSize = 24f;
 
-    [Header("Markers added with AddMarker")]
-    public Color markerColor = new(1f, 0.76f, 0.1f);
     [Tooltip("Diameter of a marker, in canvas units")]
     [Min(4)] public float markerSize = 26f;
+
+    [Header("Marker colors")]
+    [Tooltip("Keys")]
+    public Color keyMarkerColor = new();
+    [Tooltip("Chests")]
+    public Color chestMarkerColor = new();
+    [Tooltip("Enemies")]
+    public Color enemyMarkerColor = new();
+    [Tooltip("Powerups")]
+    public Color powerupMarkerColor = new();
 
     [Header("Editor preview (GPS doesn't work in the Editor)")]
     public bool previewInEditor = true;
@@ -143,15 +151,27 @@ public class MapView : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, ID
         IsFollowingPlayer = true;
     }
 
+    public void AddKeyMarker(double latitude, double longitude)
+        => AddMarker(latitude, longitude, keyMarkerColor, "Key");
+
+    public void AddChestMarker(double latitude, double longitude)
+        => AddMarker(latitude, longitude, chestMarkerColor, "Chest");
+
+    public void AddEnemyMarker(double latitude, double longitude)
+        => AddMarker(latitude, longitude, enemyMarkerColor, "Enemy");
+
+    public void AddPowerupMarker(double latitude, double longitude)
+        => AddMarker(latitude, longitude, powerupMarkerColor, "Powerup");
+
     /// <summary>
     /// Places a marker at a latitude/longitude. Returns the marker's RectTransform, so you can change its look
     /// (e.g. <c>GetComponent&lt;Image&gt;().color</c>) or add your own UI objects to it as children.
     /// </summary>
-    public RectTransform AddMarker(double latitude, double longitude)
+    private RectTransform AddMarker(double latitude, double longitude, Color markerColor, string markerName = "Marker")
     {
         Build();
 
-        var rt = CreateChild("Marker", markerLayer);
+        var rt = CreateChild(markerName, markerLayer);
         rt.sizeDelta = new Vector2(markerSize, markerSize);
 
         var image = rt.gameObject.AddComponent<Image>();
