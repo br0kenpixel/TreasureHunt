@@ -8,9 +8,9 @@ public class GeolocationBasedItemSpawner : IItemSpawner
     private const double EARTH_RADIUS_METERS = 6378137.0;
     private const int MAX_ATTEMPTS_PER_ITEM = 30;
 
-    private Random random;
-    private GeolocationService geoSvc;
-    private float minItemSeparationMeters;
+    private readonly Random random;
+    private readonly GeolocationService geoSvc;
+    private readonly float minItemSeparationMeters;
 
     public GeolocationBasedItemSpawner(GeolocationService geoSvc, float minItemSeparationMeters)
     {
