@@ -17,8 +17,8 @@ namespace ARQuest
             { RedKey, 0 },
             { BlueKey, 0 },
             { FreezeBoost, 0 },
-            { LuckBoost, 0},
-            { Health, 4}
+            { LuckBoost, 0 },
+            { Health, 4 },
         };
 
         public static IReadOnlyDictionary<string, int> Items => items;
@@ -52,13 +52,17 @@ namespace ARQuest
         {
             TreasureCount++;
             Changed?.Invoke();
-
         }
 
         public static void RemoveHealth()
         {
-            Health--;
+           // Health--;
             Changed?.Invoke();
+        }
+        
+        public static int GetHealth()
+        {
+            return items.TryGetValue(Health, out int health) ? health : 0;
         }
     }
 }
