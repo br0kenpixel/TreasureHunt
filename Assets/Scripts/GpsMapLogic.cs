@@ -9,7 +9,6 @@ public class GpsMapLogic : MonoBehaviour
     private MapView mapView;
     private List<Item> nearbyItems;
     private GeolocationService geoSvc;
-    private IItemSpawner itemSpawner;
 
     void Start()
     {
@@ -104,6 +103,8 @@ public class GpsMapLogic : MonoBehaviour
 
     private void PrepareNearbyObjects()
     {
+        var itemSpawner = new GeolocationBasedItemSpawner(geoSvc, minItemSeparationMeters);
+
         nearbyItems = itemSpawner.SpawnItems(6);
         nearbyItems.ForEach(i =>
         {
@@ -129,7 +130,6 @@ public class GpsMapLogic : MonoBehaviour
     private void FirstTimeInitialization()
     {
         geoSvc = new();
-        itemSpawner = new GeolocationBasedItemSpawner(geoSvc, minItemSeparationMeters);
         Invoke(nameof(PrepareNearbyObjects), 10f);
     }
 }
