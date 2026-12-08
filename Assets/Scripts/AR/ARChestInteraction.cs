@@ -1,10 +1,17 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using ARQuest;
+using System.Collections;
 public class ARChestInteraction : MonoBehaviour
 {
     [SerializeField] private Camera arCamera;
+    [SerializeField] private Animator animator;
 
+    [SerializeField] private GameObject chestLight;
+    [SerializeField] private ParticleSystem openParticles;
+    [SerializeField, Min(0f)] private float effectsDelay = 0.6f;
+
+    private bool isOpening;
     private void Awake()
     {
         if (arCamera == null)
@@ -13,7 +20,7 @@ public class ARChestInteraction : MonoBehaviour
 
     private void Update()
     {
-        if (arCamera == null)
+        if (arCamera == null || isOpening)
             return;
 
         Vector2 screenPosition;
@@ -38,14 +45,41 @@ public class ARChestInteraction : MonoBehaviour
         if (Physics.Raycast(ray, out RaycastHit hit) &&
             hit.collider.GetComponentInParent<ARChestInteraction>() == this)
         {
+            if (animator == null)
+            {
+                Debug.LogError("[ARChest] Priraď Animator zo SeaChest.", this);
+                return;
+            }
+
             if (!PlayerStats.TryUseItem(PlayerStats.RedKey))
             {
                 Debug.Log("[ARChest] Na otvorenie potrebuješ kľúč.", this);
                 return;
             }
-
+            isOpening = true;
             PlayerStats.AddTreasure();
-            Destroy(gameObject);
+            animator.SetTrigger("Activate");
+            StartCoroutine(PlayOpenEffects());
+            PlayerStats.AddTreasure();
+            animator.SetTrigger("Activate");
+            enabled = false;
+            ///Destroy(gameObject, 3.8f);
         }
+
+
     }
+
+    private IEnumerator PlayOpenEffects()
+{
+    yield return new WaitForSeconds(effectsDelay);
+
+    if (chestLight != null)
+        chestLight.SetActive(true);
+
+    if (openParticles != null)
+    {
+        openParticles.gameObject.SetActive(true);
+        openParticles.Play();
+    }
+}
 }
