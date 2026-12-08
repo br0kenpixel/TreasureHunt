@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public partial class Item
+public abstract class Item
 {
     private const double EARTH_RADIUS_METERS = 6371008.8;
 
