@@ -1,0 +1,16 @@
+newmtl Face
+Kd 1 1 1
+Ka 0.3 0.3 0.3
+Ks 0.1 0.1 0.1
+Ns 16
+map_Kd Freeze.png
+
+newmtl Bevel
+Kd 0.95 0.65 0.13
+Ks 0.8 0.65 0.25
+Ns 80
+
+newmtl Gold
+Kd 0.73 0.39 0.055
+Ks 0.8 0.65 0.25
+Ns 64

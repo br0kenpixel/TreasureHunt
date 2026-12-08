@@ -50,7 +50,19 @@ namespace ARQuest
 
         public static void AddTreasure()
         {
-            TreasureCount++;
+            int luckCount = items[LuckBoost];
+            int doubleChancePercent = Mathf.Min(luckCount, 10) * 10;
+            int roll = Random.Range(0, 100);
+
+            if (roll < doubleChancePercent)
+            {
+                TreasureCount += 2;
+            }
+            else
+            {
+                TreasureCount += 1;
+            }
+
             Changed?.Invoke();
         }
 
