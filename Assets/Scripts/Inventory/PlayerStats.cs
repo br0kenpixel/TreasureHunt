@@ -11,6 +11,8 @@ namespace ARQuest
         public const string LuckBoost = "luck_boost";
 
         public const string Health = "health";
+
+        public static ARItemSelector.ItemType? PendingARItem { get; set; }
         public static event System.Action Changed;
         private static readonly Dictionary<string, int> items = new()
         {

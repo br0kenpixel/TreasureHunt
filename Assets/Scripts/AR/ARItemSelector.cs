@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.XR.ARFoundation;
 using UnityEngine.XR.ARSubsystems;
-
+using ARQuest;
 public class ARItemSelector : MonoBehaviour
 {
     public enum ItemType
@@ -19,7 +19,16 @@ public class ARItemSelector : MonoBehaviour
     private readonly List<ARRaycastHit> hits = new();
 
     private IEnumerator Start()
-    {
+    {       
+
+        ItemType itemToSpawn = ItemType.Chest;
+
+        if (PlayerStats.PendingARItem.HasValue)
+        {
+            itemToSpawn = PlayerStats.PendingARItem.Value;
+            PlayerStats.PendingARItem = null;
+        }
+
         foreach (Transform child in transform)
             child.gameObject.SetActive(false);
 
