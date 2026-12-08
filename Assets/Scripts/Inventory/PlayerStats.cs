@@ -8,12 +8,17 @@ namespace ARQuest
         public const string RedKey = "red_key";
         public const string BlueKey = "blue_key";
         public const string FreezeBoost = "speed_boost";
+        public const string LuckBoost = "luck_boost";
+
+        public const string Health = "health";
         public static event System.Action Changed;
         private static readonly Dictionary<string, int> items = new()
         {
             { RedKey, 0 },
             { BlueKey, 0 },
-            { FreezeBoost, 0 }
+            { FreezeBoost, 0 },
+            { LuckBoost, 0},
+            { Health, 4}
         };
 
         public static IReadOnlyDictionary<string, int> Items => items;
@@ -48,6 +53,12 @@ namespace ARQuest
             TreasureCount++;
             Changed?.Invoke();
 
+        }
+
+        public static void RemoveHealth()
+        {
+            Health--;
+            Changed?.Invoke();
         }
     }
 }

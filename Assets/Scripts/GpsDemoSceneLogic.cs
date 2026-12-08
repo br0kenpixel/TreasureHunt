@@ -74,7 +74,22 @@ public class GpsDemoSceneLogic : MonoBehaviour
         items = itemSpawner.SpawnItems(6);
         items.ForEach(i =>
         {
-            mapView.AddKeyMarker(i.Location.Latitude, i.Location.Longitude);
+            if (i is KeyItem)
+            {
+                mapView.AddKeyMarker(i.Location.Latitude, i.Location.Longitude);
+            }
+            else if (i is ChestItem)
+            {
+                mapView.AddChestMarker(i.Location.Latitude, i.Location.Longitude);
+            }
+            else if (i is PowerupItem)
+            {
+                mapView.AddPowerupMarker(i.Location.Latitude, i.Location.Longitude);
+            }
+            else if (i is EnemyItem)
+            {
+                mapView.AddEnemyMarker(i.Location.Latitude, i.Location.Longitude);
+            }
         });
     }
 
