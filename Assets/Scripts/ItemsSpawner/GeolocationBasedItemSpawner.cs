@@ -72,20 +72,20 @@ public class GeolocationBasedItemSpawner : IItemSpawner
 
         var items = new List<Item>(offsets.Count);
 
+        // spawneme jedneho enemaka
+        var enemyOffset = offsets[0];
+        offsets.RemoveAt(0);
+        var enemyPlace = GenerateLocationFromOffsets(location, enemyOffset.north, enemyOffset.east, latRad);
+        items.Add(new EnemyItem(enemyPlace));
+
         foreach (var (north, east) in offsets)
         {
-            double dLat = north / EARTH_RADIUS_METERS * (180.0 / Math.PI);
-            double dLon = east / (EARTH_RADIUS_METERS * Math.Cos(latRad)) * (180.0 / Math.PI);
+            var place = GenerateLocationFromOffsets(location, north, east, latRad);
 
-            var place = new Location
-            {
-                Latitude = (float)(location.Latitude + dLat),
-                Longitude = (float)(location.Longitude + dLon),
-                AccuracyMeters = 0
-            };
-
-            var type = random.Next(0, 2 /* exclusive */);
-
+            // tu nebudeme spawnovat enemaka lebo kvoli randomizacii
+            // nie je garantovane ze vzdy bude aspon 1 enemak
+            // budeme random generovat iba kluce, chestky a powerupy
+            var type = random.Next(0, 3 /* exclusive */);
             switch (type)
             {
                 case 0:
@@ -94,11 +94,29 @@ public class GeolocationBasedItemSpawner : IItemSpawner
                 case 1:
                     items.Add(new ChestItem(place));
                     break;
+                case 2:
+                    items.Add(new PowerupItem(place));
+                    break;
                 default:
                     throw new Exception("Invalid number was generated");
             }
         }
 
         return items;
+    }
+
+    private Location GenerateLocationFromOffsets(Location location, double north, double east, double latRad)
+    {
+        double dLat = north / EARTH_RADIUS_METERS * (180.0 / Math.PI);
+        double dLon = east / (EARTH_RADIUS_METERS * Math.Cos(latRad)) * (180.0 / Math.PI);
+
+        var place = new Location
+        {
+            Latitude = (float)(location.Latitude + dLat),
+            Longitude = (float)(location.Longitude + dLon),
+            AccuracyMeters = 0
+        };
+
+        return place;
     }
 }
