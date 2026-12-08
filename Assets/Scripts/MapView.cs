@@ -13,7 +13,7 @@ using UnityEngine.UI;
 /// attribution label at runtime. Call <see cref="SetPlayerLocation"/> whenever the GPS position changes.
 /// The map fills whatever size its RectTransform has (a small corner minimap or the whole
 /// screen) and adapts if that size changes at runtime.
-/// Drag to move the map, pinch or use the mouse wheel to zoom. Dragging stops the map from
+/// Drag to move the map, pinch or use the mouse wheel to zoom (unless <see cref="NonInteractible"/> is on). Dragging stops the map from
 /// following the player until <see cref="Recenter"/> or <see cref="ResetView"/> is called.
 /// Use <see cref="AddMarker"/> and <see cref="RemoveMarker"/> to show places such as treasures.
 /// </summary>
@@ -41,6 +41,9 @@ public class MapView : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, ID
     [Min(32)] public float tileDisplaySize = 384f;
 
     [Header("Touch / mouse")]
+    [Tooltip("When on, touch and mouse input can't move or zoom the map. " +
+             "Code can still move it, e.g. SetPlayerLocation() or ResetView().")]
+    [SerializeField] bool nonInteractible;
     public bool allowPan = true;
     public bool allowZoom = true;
     [Tooltip("Zoom levels per mouse-wheel notch")]
@@ -74,6 +77,13 @@ public class MapView : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, ID
 
     /// <summary>True while the map keeps the player in the middle; false after the map was dragged away.</summary>
     public bool IsFollowingPlayer { get; private set; } = true;
+
+    /// <summary>When true, touch and mouse input can't move or zoom the map. Also shown in the Inspector.</summary>
+    public bool NonInteractible
+    {
+        get => nonInteractible;
+        set => nonInteractible = value;
+    }
 
     bool built;
     string apiKey;
@@ -344,7 +354,7 @@ public class MapView : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, ID
 
     public void OnPointerDown(PointerEventData e)
     {
-        if (e.button != PointerEventData.InputButton.Left)
+        if (nonInteractible || e.button != PointerEventData.InputButton.Left)
             return;
         pointers[e.pointerId] = ToLocal(e);
         lastInteractionTime = Time.unscaledTime;
@@ -358,7 +368,8 @@ public class MapView : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, ID
 
     public void OnDrag(PointerEventData e)
     {
-        if (!hasView || !pointers.TryGetValue(e.pointerId, out var previous))
+        // Also checked here so a drag that started before NonInteractible was turned on stops moving the map.
+        if (nonInteractible || !hasView || !pointers.TryGetValue(e.pointerId, out var previous))
             return;
 
         var current = ToLocal(e);
@@ -398,7 +409,7 @@ public class MapView : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, ID
 
     public void OnScroll(PointerEventData e)
     {
-        if (!allowZoom || !hasView)
+        if (nonInteractible || !allowZoom || !hasView)
             return;
 
         float notches = Mathf.Clamp(e.scrollDelta.y, -1f, 1f);
