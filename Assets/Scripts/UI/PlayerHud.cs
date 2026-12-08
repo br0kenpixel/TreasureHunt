@@ -8,6 +8,7 @@ namespace ARQuest
         [SerializeField] private TMP_Text keyText;
         [SerializeField] private TMP_Text scoreText;
         [SerializeField] private GameObject inventoryPanel;
+        [SerializeField] private GameObject [] Hearts;
 
         private void OnEnable()
         {
