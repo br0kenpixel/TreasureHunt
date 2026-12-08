@@ -67,5 +67,5 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "TreasureHunt2.slnx"
+    "dotnet.defaultSolution": "TreasureHunt.slnx"
 }
