@@ -1,8 +1,6 @@
 using System.Collections.Generic;
 using ARQuest;
-using UnityEditor.SceneTemplate;
 using UnityEngine;
-using UnityEngine.Playables;
 
 public class GpsMapLogic : MonoBehaviour
 {
@@ -49,6 +47,8 @@ public class GpsMapLogic : MonoBehaviour
                 {
                     OnPowerupPickup(powerup);
                 }
+
+                nearbyItems.Remove(item);
             }
         }
     }
