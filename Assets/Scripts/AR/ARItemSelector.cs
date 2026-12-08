@@ -1,16 +1,16 @@
 using System.Collections;
 using System.Collections.Generic;
+using ARQuest;
 using UnityEngine;
 using UnityEngine.XR.ARFoundation;
 using UnityEngine.XR.ARSubsystems;
-using ARQuest;
+
 public class ARItemSelector : MonoBehaviour
 {
     public enum ItemType
     {
         Chest,
         Key,
-
         PowerUp
     }
 
@@ -19,22 +19,24 @@ public class ARItemSelector : MonoBehaviour
     private readonly List<ARRaycastHit> hits = new();
 
     private IEnumerator Start()
-    {       
-
-        ItemType itemToSpawn = ItemType.Chest;
-
-        if (PlayerStats.PendingARItem.HasValue)
+    {
+        foreach (Transform child in transform)
         {
-            itemToSpawn = PlayerStats.PendingARItem.Value;
-            PlayerStats.PendingARItem = null;
+            child.gameObject.SetActive(false);
         }
 
-        foreach (Transform child in transform)
-            child.gameObject.SetActive(false);
+        if (!PlayerStats.PendingARItem.HasValue)
+        {
+            Debug.LogWarning("[AR] GPS neposlala typ predmetu.", this);
+            yield break;
+        }
+
+        ItemType itemToSpawn = PlayerStats.PendingARItem.Value;
+        PlayerStats.PendingARItem = null;
 
         if (raycastManager == null)
         {
-            Debug.LogError("Priraď AR Raycast Manager v Inspectore.", this);
+            Debug.LogError("[AR] Priraď AR Raycast Manager v Inspectore.", this);
             yield break;
         }
 
@@ -48,7 +50,7 @@ public class ARItemSelector : MonoBehaviour
                     screenCenter, hits, TrackableType.PlaneWithinPolygon))
             {
                 transform.position = hits[0].pose.position;
-                Spawn(ItemType.Chest);
+                Spawn(itemToSpawn);
                 yield break;
             }
 
@@ -61,6 +63,8 @@ public class ARItemSelector : MonoBehaviour
         string itemName = itemType.ToString();
 
         foreach (Transform child in transform)
+        {
             child.gameObject.SetActive(child.name == itemName);
+        }
     }
 }
