@@ -1,13 +1,17 @@
+#nullable enable
+
 using System.Collections.Generic;
 using ARQuest;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class GpsMapLogic : MonoBehaviour
 {
     public float minItemSeparationMeters = 25f;
 
-    private MapView mapView;
-    private List<Item> nearbyItems;
+    private float lastGpsUpdate = 0;
+    private MapView? mapView;
+    private List<Item>? nearbyItems;
     private GeolocationService geoSvc;
 
     void Start()
@@ -23,32 +27,48 @@ public class GpsMapLogic : MonoBehaviour
 
     void Update()
     {
-        var location = geoSvc.GetLocation();
-
-        if (geoSvc.GetStatus() == LocationServiceStatus.Running)
+        if (Time.time - lastGpsUpdate >= 3)
         {
+            var location = geoSvc.GetLocation();
             UpdatePlayerLocationOnMap(location);
+            CheckItemCollisions(location);
+            lastGpsUpdate = Time.time;
         }
 
-        foreach (var item in nearbyItems)
-        {
-            if (item.DistanceFromMeters(location) <= 10)
-            {
-                if (item is KeyItem key)
-                {
-                    OnKeyPickup(key);
-                }
-                else if (item is ChestItem chest)
-                {
-                    OnChestPickup(chest);
-                }
-                else if (item is PowerupItem powerup)
-                {
-                    OnPowerupPickup(powerup);
-                }
+    }
 
-                nearbyItems.Remove(item);
+    private void CheckItemCollisions(Location playerLocation)
+    {
+        var index = 0;
+
+        while (index < nearbyItems?.Count)
+        {
+            var item = nearbyItems[index];
+
+            if (item.DistanceFromMeters(playerLocation) >= 10)
+            {
+                index++;
+                continue;
             }
+
+            if (item is KeyItem key)
+            {
+                OnKeyPickup(key);
+            }
+            else if (item is ChestItem chest)
+            {
+                OnChestPickup(chest);
+            }
+            else if (item is PowerupItem powerup)
+            {
+                OnPowerupPickup(powerup);
+            }
+            else if (item is EnemyItem enemy)
+            {
+                OnEnemyGreet(enemy);
+            }
+
+            nearbyItems.RemoveAt(index);
         }
     }
 
@@ -69,7 +89,7 @@ public class GpsMapLogic : MonoBehaviour
 
         var enemy = enemies[Random.Range(0, enemies.Count)];
         nearbyItems.Remove(enemy);
-        mapView.RemoveMarker(enemy.Location);
+        mapView!.RemoveMarker(enemy.Location);
     }
 
     /// <summary>
@@ -77,7 +97,8 @@ public class GpsMapLogic : MonoBehaviour
     /// </summary>
     private void OnKeyPickup(KeyItem item)
     {
-        // TODO
+        PlayerStats.PendingARItem = ARItemSelector.ItemType.Key;
+        SceneManager.LoadScene("ARItem");
     }
 
     /// <summary>
@@ -85,7 +106,8 @@ public class GpsMapLogic : MonoBehaviour
     /// </summary>
     private void OnChestPickup(ChestItem item)
     {
-        // TODO
+        PlayerStats.PendingARItem = ARItemSelector.ItemType.Chest;
+        SceneManager.LoadScene("ARItem");
     }
 
     /// <summary>
@@ -93,12 +115,21 @@ public class GpsMapLogic : MonoBehaviour
     /// </summary>
     private void OnPowerupPickup(PowerupItem item)
     {
-        // TODO
+        PlayerStats.PendingARItem = ARItemSelector.ItemType.PowerUp;
+        SceneManager.LoadScene("ARItem");
+    }
+
+    /// <summary>
+    /// Keď sa hráč priblíži k nepriateľovi.
+    /// </summary>
+    private void OnEnemyGreet(EnemyItem enemy)
+    {
+        PlayerStats.RemoveHealth();
     }
 
     private void UpdatePlayerLocationOnMap(Location location)
     {
-        mapView.SetPlayerLocation(location.Latitude, location.Longitude);
+        mapView!.SetPlayerLocation(location.Latitude, location.Longitude);
     }
 
     private void PrepareNearbyObjects()
@@ -110,19 +141,19 @@ public class GpsMapLogic : MonoBehaviour
         {
             if (i is KeyItem)
             {
-                mapView.AddKeyMarker(i.Location.Latitude, i.Location.Longitude);
+                mapView!.AddKeyMarker(i.Location.Latitude, i.Location.Longitude);
             }
             else if (i is ChestItem)
             {
-                mapView.AddChestMarker(i.Location.Latitude, i.Location.Longitude);
+                mapView!.AddChestMarker(i.Location.Latitude, i.Location.Longitude);
             }
             else if (i is PowerupItem)
             {
-                mapView.AddPowerupMarker(i.Location.Latitude, i.Location.Longitude);
+                mapView!.AddPowerupMarker(i.Location.Latitude, i.Location.Longitude);
             }
             else if (i is EnemyItem)
             {
-                mapView.AddEnemyMarker(i.Location.Latitude, i.Location.Longitude);
+                mapView!.AddEnemyMarker(i.Location.Latitude, i.Location.Longitude);
             }
         });
     }
