@@ -57,6 +57,16 @@ public class MapView : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, ID
     [Tooltip("Diameter of a marker, in canvas units")]
     [Min(4)] public float markerSize = 26f;
 
+    [Header("Marker colors")]
+    [Tooltip("Keys")]
+    public Color keyMarkerColor = new();
+    [Tooltip("Chests")]
+    public Color chestMarkerColor = new();
+    [Tooltip("Enemies")]
+    public Color enemyMarkerColor = new();
+    [Tooltip("Powerups")]
+    public Color powerupMarkerColor = new();
+
     [Header("Editor preview (GPS doesn't work in the Editor)")]
     public bool previewInEditor = true;
     public double previewLatitude = 48.8584;
@@ -141,11 +151,23 @@ public class MapView : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, ID
         IsFollowingPlayer = true;
     }
 
+    public void AddKeyMarker(double latitude, double longitude)
+        => AddMarker(latitude, longitude, keyMarkerColor, "Key");
+
+    public void AddChestMarker(double latitude, double longitude)
+        => AddMarker(latitude, longitude, chestMarkerColor, "Chest");
+
+    public void AddEnemyMarker(double latitude, double longitude)
+        => AddMarker(latitude, longitude, enemyMarkerColor, "Enemy");
+
+    public void AddPowerupMarker(double latitude, double longitude)
+        => AddMarker(latitude, longitude, powerupMarkerColor, "Powerup");
+
     /// <summary>
     /// Places a marker at a latitude/longitude. Returns the marker's RectTransform, so you can change its look
     /// (e.g. <c>GetComponent&lt;Image&gt;().color</c>) or add your own UI objects to it as children.
     /// </summary>
-    public RectTransform AddMarker(double latitude, double longitude, Color markerColor, string markerName = "Marker")
+    private RectTransform AddMarker(double latitude, double longitude, Color markerColor, string markerName = "Marker")
     {
         Build();
 

@@ -1,9 +1,6 @@
-using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEngine.Rendering;
-using UnityEngine.UI;
 
 public class GpsDemoSceneLogic : MonoBehaviour
 {
@@ -77,7 +74,7 @@ public class GpsDemoSceneLogic : MonoBehaviour
         items = itemSpawner.SpawnItems(6);
         items.ForEach(i =>
         {
-            mapView.AddMarker(i.Location.Latitude, i.Location.Longitude);
+            mapView.AddKeyMarker(i.Location.Latitude, i.Location.Longitude);
         });
     }
 

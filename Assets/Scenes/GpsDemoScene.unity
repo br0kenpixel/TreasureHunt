@@ -991,6 +991,7 @@ MonoBehaviour:
   randomPointCount: 5
   randomPointMinMeters: 30
   randomPointMaxMeters: 150
+  minItemSeparationMeters: 25
 --- !u!4 &1144756719
 Transform:
   m_ObjectHideFlags: 0
@@ -1200,10 +1201,13 @@ MonoBehaviour:
   allowZoom: 1
   scrollZoomSpeed: 0.25
   autoRecenterSeconds: 0
-  playerMarkerColor: {r: 0.9, g: 0.15, b: 0.15, a: 1}
+  playerMarkerColor: {r: 1, g: 0, b: 1, a: 1}
   playerMarkerSize: 24
-  markerColor: {r: 1, g: 0.76, b: 0.1, a: 1}
   markerSize: 26
+  keyMarkerColor: {r: 0, g: 1, b: 0, a: 1}
+  chestMarkerColor: {r: 1, g: 1, b: 0, a: 1}
+  enemyMarkerColor: {r: 1, g: 0, b: 0, a: 1}
+  powerupMarkerColor: {r: 0, g: 0, b: 1, a: 1}
   previewInEditor: 1
   previewLatitude: 48.8584
   previewLongitude: 2.2945
