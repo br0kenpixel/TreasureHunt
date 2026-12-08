@@ -9,7 +9,9 @@ public class ARItemSelector : MonoBehaviour
     public enum ItemType
     {
         Chest,
-        Key
+        Key,
+
+        PowerUp
     }
 
     [SerializeField] private ARRaycastManager raycastManager;
