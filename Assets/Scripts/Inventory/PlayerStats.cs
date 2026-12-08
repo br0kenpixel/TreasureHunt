@@ -70,7 +70,7 @@ namespace ARQuest
 
         public static void RemoveHealth()
         {
-           // Health--;
+            TryUseItem(Health);
             Changed?.Invoke();
         }
         
