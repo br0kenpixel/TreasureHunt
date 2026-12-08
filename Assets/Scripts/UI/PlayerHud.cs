@@ -1,0 +1,38 @@
+using TMPro;
+using UnityEngine;
+
+namespace ARQuest
+{
+    public class PlayerHud : MonoBehaviour
+    {
+        [SerializeField] private TMP_Text keyText;
+        [SerializeField] private TMP_Text scoreText;
+        [SerializeField] private GameObject inventoryPanel;
+
+        private void OnEnable()
+        {
+            PlayerStats.Changed += Refresh;
+            Refresh();
+        }
+
+        private void OnDisable()
+        {
+            PlayerStats.Changed -= Refresh;
+        }
+
+        public void ToggleInventory()
+        {
+            inventoryPanel.SetActive(!inventoryPanel.activeSelf);
+   
+        }
+
+        private void Refresh()
+        {
+            int keys = PlayerStats.Items[PlayerStats.RedKey]
+                     + PlayerStats.Items[PlayerStats.BlueKey];
+
+            keyText.text = keys.ToString();
+            scoreText.text = PlayerStats.TreasureCount.ToString();
+        }
+    }
+}
