@@ -22,6 +22,37 @@ public class GpsMapLogic : MonoBehaviour
         }
     }
 
+    void Update()
+    {
+        var location = geoSvc.GetLocation();
+
+        if (geoSvc.GetStatus() == LocationServiceStatus.Running)
+        {
+            UpdatePlayerLocationOnMap(location);
+        }
+
+        foreach (var item in nearbyItems)
+        {
+            if (item.DistanceFromMeters(location) <= 10)
+            {
+                if (item is KeyItem key)
+                {
+                    OnKeyPickup(key);
+                }
+                else if (item is ChestItem chest)
+                {
+                    OnChestPickup(chest);
+                }
+                else if (item is PowerupItem powerup)
+                {
+                    OnPowerupPickup(powerup);
+                }
+
+                nearbyItems.Remove(item);
+            }
+        }
+    }
+
     /// <summary>
     /// Zmaže random enemáka.
     /// </summary>
@@ -40,6 +71,35 @@ public class GpsMapLogic : MonoBehaviour
         var enemy = enemies[Random.Range(0, enemies.Count)];
         nearbyItems.Remove(enemy);
         mapView.RemoveMarker(enemy.Location);
+    }
+
+    /// <summary>
+    /// Keď hráč našiel kľúč.
+    /// </summary>
+    private void OnKeyPickup(KeyItem item)
+    {
+        // TODO
+    }
+
+    /// <summary>
+    /// Keď hráč našiel truhlicu.
+    /// </summary>
+    private void OnChestPickup(ChestItem item)
+    {
+        // TODO
+    }
+
+    /// <summary>
+    /// Keď hráč našiel powerup.
+    /// </summary>
+    private void OnPowerupPickup(PowerupItem item)
+    {
+        // TODO
+    }
+
+    private void UpdatePlayerLocationOnMap(Location location)
+    {
+        mapView.SetPlayerLocation(location.Latitude, location.Longitude);
     }
 
     private void PrepareNearbyObjects()
