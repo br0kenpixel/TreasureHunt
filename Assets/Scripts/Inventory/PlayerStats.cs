@@ -78,5 +78,9 @@ namespace ARQuest
         {
             return items.TryGetValue(Health, out int health) ? health : 0;
         }
+        public static (int,int) GetBoosts()
+        {
+            return (items.TryGetValue(FreezeBoost, out int freezeboost) ? freezeboost : 0, items.TryGetValue(LuckBoost, out int luckboost) ? luckboost : 0);
+        }
     }
 }

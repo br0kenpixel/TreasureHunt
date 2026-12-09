@@ -1305,6 +1305,38 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 9111144703613459159, guid: c8294de66969ba848917d36b5944eb7c, type: 3}
+      propertyPath: MainMenu
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 9111144703613459159, guid: c8294de66969ba848917d36b5944eb7c, type: 3}
+      propertyPath: PauseMenu
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 9111144703613459159, guid: c8294de66969ba848917d36b5944eb7c, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9111144703613459159, guid: c8294de66969ba848917d36b5944eb7c, type: 3}
+      propertyPath: QuitButton
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 9111144703613459159, guid: c8294de66969ba848917d36b5944eb7c, type: 3}
+      propertyPath: PauseButton
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 9111144703613459159, guid: c8294de66969ba848917d36b5944eb7c, type: 3}
+      propertyPath: ContinueButton
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 9111144703613459159, guid: c8294de66969ba848917d36b5944eb7c, type: 3}
+      propertyPath: MainMenuButton
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 9111144703613459159, guid: c8294de66969ba848917d36b5944eb7c, type: 3}
+      propertyPath: MainMenuBackgroundButton
+      value: 
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects:
     - {fileID: 4996695031501725081, guid: c8294de66969ba848917d36b5944eb7c, type: 3}

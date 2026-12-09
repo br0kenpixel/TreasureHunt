@@ -13,6 +13,20 @@ public class GpsMapLogic : MonoBehaviour
     private MapView? mapView;
     private List<Item>? nearbyItems;
     private GeolocationService geoSvc;
+    public static GpsMapLogic? Instance { get; private set; }
+
+    void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            enabled = false;
+            Destroy(gameObject);
+            return;
+        }
+
+        Instance = this;
+        DontDestroyOnLoad(gameObject);
+    }
 
     void Start()
     {
@@ -34,7 +48,6 @@ public class GpsMapLogic : MonoBehaviour
             CheckItemCollisions(location);
             lastGpsUpdate = Time.time;
         }
-
     }
 
     private void CheckItemCollisions(Location playerLocation)
