@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using ARQuest;
 using System.Collections;
+using TMPro;
 public class ARChestInteraction : MonoBehaviour
 {
     [SerializeField] private Camera arCamera;
@@ -9,6 +10,9 @@ public class ARChestInteraction : MonoBehaviour
 
     [SerializeField] private GameObject chestLight;
     [SerializeField] private ParticleSystem openParticles;
+
+    [SerializeField] private TMP_Text missingKeyText;
+    private Coroutine missingKeyRoutine;
     [SerializeField, Min(0f)] private float effectsDelay = 0.6f;
 
     private bool isOpening;
@@ -53,13 +57,21 @@ public class ARChestInteraction : MonoBehaviour
 
             if (!PlayerStats.TryUseItem(PlayerStats.RedKey))
             {
-                Debug.Log("[ARChest] Na otvorenie potrebuješ kľúč.", this);
+                if (missingKeyText != null)
+                {
+                    if (missingKeyRoutine != null)
+                        StopCoroutine(missingKeyRoutine);
+
+                    missingKeyRoutine = StartCoroutine(ShowMissingKeyMessage());
+                }
+
                 return;
             }
             isOpening = true;
             PlayerStats.AddTreasure();
             animator.SetTrigger("Activate");
             StartCoroutine(PlayOpenEffects());
+            
             enabled = false;
             ///Destroy(gameObject, 3.8f);
         }
@@ -79,5 +91,15 @@ public class ARChestInteraction : MonoBehaviour
         openParticles.gameObject.SetActive(true);
         openParticles.Play();
     }
+}
+private IEnumerator ShowMissingKeyMessage()
+{
+    missingKeyText.text = "Na otvorenie truhlice potrebuješ kľúč.";
+    missingKeyText.gameObject.SetActive(true);
+
+    yield return new WaitForSecondsRealtime(2f);
+
+    missingKeyText.gameObject.SetActive(false);
+    missingKeyRoutine = null;
 }
 }

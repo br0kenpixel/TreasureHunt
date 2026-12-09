@@ -72,6 +72,8 @@ namespace ARQuest
         {
             TryUseItem(Health);
             Changed?.Invoke();
+            Object.FindAnyObjectByType<GhostFlyAcrossUI>(FindObjectsInactive.Include)?.Play();
+
         }
         
         public static int GetHealth()
