@@ -60,8 +60,6 @@ public class ARChestInteraction : MonoBehaviour
             PlayerStats.AddTreasure();
             animator.SetTrigger("Activate");
             StartCoroutine(PlayOpenEffects());
-            PlayerStats.AddTreasure();
-            animator.SetTrigger("Activate");
             enabled = false;
             ///Destroy(gameObject, 3.8f);
         }

@@ -1,6 +1,6 @@
 using TMPro;
 using UnityEngine;
-
+using UnityEngine.SceneManagement;
 namespace ARQuest
 {
     public class PlayerHud : MonoBehaviour
@@ -27,7 +27,10 @@ namespace ARQuest
             inventoryPanel.SetActive(!inventoryPanel.activeSelf);
    
         }
-
+        public void ReturnToMap()
+        {
+            SceneManager.LoadScene("GpsMap");
+        }
         private void Refresh()
         {
             int keys = PlayerStats.Items[PlayerStats.RedKey]
@@ -49,5 +52,9 @@ namespace ARQuest
                 
             }
         }
+
+
+
+
     }
 }
