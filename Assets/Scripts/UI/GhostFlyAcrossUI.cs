@@ -18,11 +18,12 @@ public sealed class GhostFlyAcrossUI : MonoBehaviour
         baseY = ghost.anchoredPosition.y;
     }
 
-    private void OnEnable() => Play();
 
     [ContextMenu("Replay flight")]
     public void Play()
     {
+        gameObject.SetActive(true);
+
         if (ghost == null) Awake();
         if (!(ghost.parent is RectTransform parent)) return;
 
@@ -33,6 +34,7 @@ public sealed class GhostFlyAcrossUI : MonoBehaviour
         startX = parent.rect.xMin - halfWidth - edgePadding - anchorX;
         endX = parent.rect.xMax + halfWidth + edgePadding - anchorX;
         elapsed = 0f;
+        ghost.anchoredPosition = new Vector2(startX, baseY);
         playing = true;
     }
 
@@ -47,6 +49,10 @@ public sealed class GhostFlyAcrossUI : MonoBehaviour
             Mathf.Lerp(startX, endX, t),
             baseY + Mathf.Sin(elapsed * bobFrequency * Mathf.PI * 2f) * bobHeight);
 
-        if (t >= 1f) playing = false;
+        if (t >= 1f)
+        {
+            playing = false;
+            gameObject.SetActive(false);
+        }
     }
 }
