@@ -12,16 +12,26 @@ public class GpsMapLogic : MonoBehaviour
     /// <summary>How close (in meters) the player has to get to an item to collect it.</summary>
     public const float PickupRadiusMeters = 10f;
     private const float GpsUpdateIntervalSeconds = 3f;
-    private const float ItemSpawnDelaySeconds = 10f;
+    private const float ItemSpawnDelaySeconds = 5f;
     private const int ItemCount = 6;
 
     public float minItemSeparationMeters = 25f;
 
     private float lastGpsUpdate = 0;
     private MapView? mapView;
-    private List<Item>? nearbyItems;
     private GeolocationService? geoSvc;
     public static GpsMapLogic? Instance { get; private set; }
+
+    // Static, so the items survive the trip to the AR scene and back (this component doesn't).
+    private static List<Item>? nearbyItems;
+
+    // Makes every Play start with no items, even with "Reload Domain" turned off.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        nearbyItems = null;
+        Instance = null;
+    }
 
     void Awake()
     {
@@ -41,9 +51,17 @@ public class GpsMapLogic : MonoBehaviour
         if (mapView == null)
             mapView = FindAnyObjectByType<MapView>();
 
-        if (nearbyItems is null)
+        if (nearbyItems != null && nearbyItems.Exists(i => i is not EnemyItem))
         {
-            FirstTimeInitialization();
+            // Back from the AR scene: show the items that are still left, right away.
+            ShowItemsOnMap(nearbyItems);
+            StartCoroutine(StartGps(spawnItems: false));
+        }
+        else
+        {
+            // First visit, or nothing left to collect: start over with a new set of items.
+            nearbyItems = null;
+            StartCoroutine(StartGps(spawnItems: true));
         }
     }
 
@@ -181,7 +199,12 @@ public class GpsMapLogic : MonoBehaviour
         var itemSpawner = new GeolocationBasedItemSpawner(geoSvc!, minItemSeparationMeters);
 
         nearbyItems = itemSpawner.SpawnItems(ItemCount);
-        nearbyItems.ForEach(i =>
+        ShowItemsOnMap(nearbyItems);
+    }
+
+    private void ShowItemsOnMap(List<Item> items)
+    {
+        items.ForEach(i =>
         {
             if (i is KeyItem)
             {
@@ -202,17 +225,13 @@ public class GpsMapLogic : MonoBehaviour
         });
     }
 
-    private void FirstTimeInitialization()
-    {
-        StartCoroutine(StartGpsAndSpawnItems());
-    }
-
     /// <summary>
-    /// Asks for location access if needed, starts GPS once it's allowed and turned on, and spawns
-    /// the items once GPS has a fix (and at least <see cref="ItemSpawnDelaySeconds"/> have passed),
-    /// so they are placed around the player and not around 0°, 0°.
+    /// Asks for location access if needed and starts GPS once it's allowed and turned on.
+    /// With <paramref name="spawnItems"/>, also spawns a new set of items once GPS has a fix
+    /// (and at least <see cref="ItemSpawnDelaySeconds"/> have passed), so they are placed
+    /// around the player and not around 0°, 0°.
     /// </summary>
-    private IEnumerator StartGpsAndSpawnItems()
+    private IEnumerator StartGps(bool spawnItems)
     {
         float earliestSpawnTime = Time.time + ItemSpawnDelaySeconds;
 
@@ -228,6 +247,9 @@ public class GpsMapLogic : MonoBehaviour
         }
 
         geoSvc = new GeolocationService();
+
+        if (!spawnItems)
+            yield break;
 
         while (geoSvc.GetStatus() != LocationServiceStatus.Running || Time.time < earliestSpawnTime)
             yield return null;
