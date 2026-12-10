@@ -18,6 +18,11 @@ public class ARItemSelector : MonoBehaviour
 
     private readonly List<ARRaycastHit> hits = new();
 
+    // Keep the screen on while in AR, so it doesn't dim while the player scans the floor.
+    private void OnEnable() => ScreenWakeLock.Acquire();
+
+    private void OnDisable() => ScreenWakeLock.Release();
+
     private IEnumerator Start()
     {
         foreach (Transform child in transform)

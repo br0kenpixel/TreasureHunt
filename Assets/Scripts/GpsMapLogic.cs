@@ -46,6 +46,11 @@ public class GpsMapLogic : MonoBehaviour
         //DontDestroyOnLoad(gameObject);
     }
 
+    // Keep the screen on while the map is shown: the player walks around looking at it.
+    void OnEnable() => ScreenWakeLock.Acquire();
+
+    void OnDisable() => ScreenWakeLock.Release();
+
     void Start()
     {
         if (mapView == null)
