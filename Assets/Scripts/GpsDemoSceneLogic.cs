@@ -31,6 +31,9 @@ public class GpsDemoSceneLogic : MonoBehaviour
 
     void Update()
     {
+        if (geoSvc == null)
+            return; // the GPS service failed to start (no permission or location turned off)
+
         var location = geoSvc.GetLocation();
 
         switch (geoSvc.GetStatus())
@@ -59,12 +62,19 @@ public class GpsDemoSceneLogic : MonoBehaviour
                 break;
         }
 
-        foreach (var item in items)
+        // Items are spawned a few seconds after Start, and only count once GPS has a real fix.
+        if (items is null || geoSvc.GetStatus() != LocationServiceStatus.Running)
+            return;
+
+        // Backwards, so removing an item doesn't skip the next one (a foreach would throw).
+        for (int i = items.Count - 1; i >= 0; i--)
         {
-            if (item.DistanceFromMeters(location) < 10)
+            var item = items[i];
+            if (item.DistanceFromMeters(location) < GpsMapLogic.PickupRadiusMeters)
             {
-                mapView.RemoveMarker(item.Location);
-                items.Remove(item);
+                if (mapView != null)
+                    mapView.RemoveMarker(item.Location);
+                items.RemoveAt(i);
             }
         }
     }
@@ -100,11 +110,14 @@ public class GpsDemoSceneLogic : MonoBehaviour
 
     void OnDestroy()
     {
-        geoSvc.Shutdown();
+        geoSvc?.Shutdown();
     }
 
     void OnApplicationPause(bool pause)
     {
+        if (geoSvc == null)
+            return;
+
         if (pause)
             geoSvc.Shutdown();
         else
@@ -113,7 +126,7 @@ public class GpsDemoSceneLogic : MonoBehaviour
 
     public void StopAndExit()
     {
-        geoSvc.Shutdown();
+        geoSvc?.Shutdown();
         Application.Quit();
     }
 }

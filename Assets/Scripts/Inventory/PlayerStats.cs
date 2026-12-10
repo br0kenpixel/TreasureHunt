@@ -7,7 +7,7 @@ namespace ARQuest
     {
         public const string RedKey = "red_key";
         public const string BlueKey = "blue_key";
-        public const string FreezeBoost = "speed_boost";
+        public const string FreezeBoost = "freeze_boost";
         public const string LuckBoost = "luck_boost";
 
         public const string Health = "health";
@@ -70,12 +70,14 @@ namespace ARQuest
 
         public static void RemoveHealth()
         {
+            // TryUseItem already raises Changed when a heart is taken.
             TryUseItem(Health);
-            Changed?.Invoke();
-            Object.FindAnyObjectByType<GhostFlyAcrossUI>(FindObjectsInactive.Include)?.Play();
 
+            var ghost = Object.FindAnyObjectByType<GhostFlyAcrossUI>(FindObjectsInactive.Include);
+            if (ghost != null)
+                ghost.Play();
         }
-        
+
         public static int GetHealth()
         {
             return items.TryGetValue(Health, out int health) ? health : 0;

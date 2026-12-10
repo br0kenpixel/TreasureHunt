@@ -55,7 +55,9 @@ public class ARChestInteraction : MonoBehaviour
                 return;
             }
 
-            if (!PlayerStats.TryUseItem(PlayerStats.RedKey))
+            // The HUD counts red and blue keys together, so either one opens the chest.
+            if (!PlayerStats.TryUseItem(PlayerStats.RedKey) &&
+                !PlayerStats.TryUseItem(PlayerStats.BlueKey))
             {
                 if (missingKeyText != null)
                 {
@@ -80,26 +82,27 @@ public class ARChestInteraction : MonoBehaviour
     }
 
     private IEnumerator PlayOpenEffects()
-{
-    yield return new WaitForSeconds(effectsDelay);
-
-    if (chestLight != null)
-        chestLight.SetActive(true);
-
-    if (openParticles != null)
     {
-        openParticles.gameObject.SetActive(true);
-        openParticles.Play();
+        yield return new WaitForSeconds(effectsDelay);
+
+        if (chestLight != null)
+            chestLight.SetActive(true);
+
+        if (openParticles != null)
+        {
+            openParticles.gameObject.SetActive(true);
+            openParticles.Play();
+        }
     }
-}
-private IEnumerator ShowMissingKeyMessage()
-{
-    missingKeyText.text = "Na otvorenie truhlice potrebuješ kľúč.";
-    missingKeyText.gameObject.SetActive(true);
 
-    yield return new WaitForSecondsRealtime(2f);
+    private IEnumerator ShowMissingKeyMessage()
+    {
+        missingKeyText.text = "Na otvorenie truhlice potrebuješ kľúč.";
+        missingKeyText.gameObject.SetActive(true);
 
-    missingKeyText.gameObject.SetActive(false);
-    missingKeyRoutine = null;
-}
+        yield return new WaitForSecondsRealtime(2f);
+
+        missingKeyText.gameObject.SetActive(false);
+        missingKeyRoutine = null;
+    }
 }

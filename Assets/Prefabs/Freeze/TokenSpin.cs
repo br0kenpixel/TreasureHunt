@@ -6,7 +6,8 @@ public class TokenSpin : MonoBehaviour
     public float bobHeight = 0.05f;
     public float bobFrequency = 1f;
     private Vector3 origin;
-    void OnEnable() { origin = transform.localPosition; }
+    // Awake, not OnEnable: re-enabling mid-bob would otherwise make the bobbed position the new origin.
+    void Awake() { origin = transform.localPosition; }
     void Update()
     {
         transform.Rotate(Vector3.up, degreesPerSecond * Time.deltaTime, Space.Self);

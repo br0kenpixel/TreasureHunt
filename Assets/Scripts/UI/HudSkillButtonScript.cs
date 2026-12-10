@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 [RequireComponent(typeof(Button))]
-public class SkillButtonScript : MonoBehaviour
+public class HudSkillButtonScript : MonoBehaviour
 {
     [SerializeField]
     private GameObject LockImg;

@@ -4,8 +4,10 @@ using System.Collections.Generic;
 public class GeolocationBasedItemSpawner : IItemSpawner
 {
     private const int MAX_SPAWN_DISTANCE_METERS = 50;
-    private const int MIN_SPAWN_DISTANCE_METERS = 10;
-    private const double EARTH_RADIUS_METERS = 6378137.0;
+    // Well outside the pickup radius (GpsMapLogic.PickupRadiusMeters = 10 m), so GPS jitter
+    // can't collect an item the moment it appears.
+    private const int MIN_SPAWN_DISTANCE_METERS = 20;
+    private const double EARTH_RADIUS_METERS = GeoMath.EarthRadiusMeters;
     private const int MAX_ATTEMPTS_PER_ITEM = 30;
 
     private readonly Random random;
@@ -71,6 +73,8 @@ public class GeolocationBasedItemSpawner : IItemSpawner
         }
 
         var items = new List<Item>(offsets.Count);
+        if (offsets.Count == 0)
+            return items;
 
         // spawneme jedneho enemaka
         var enemyOffset = offsets[0];

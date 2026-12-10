@@ -1,18 +1,26 @@
 #nullable enable
 
+using System.Collections;
 using System.Collections.Generic;
 using ARQuest;
 using UnityEngine;
+using UnityEngine.Android;
 using UnityEngine.SceneManagement;
 
 public class GpsMapLogic : MonoBehaviour
 {
+    /// <summary>How close (in meters) the player has to get to an item to collect it.</summary>
+    public const float PickupRadiusMeters = 10f;
+    private const float GpsUpdateIntervalSeconds = 3f;
+    private const float ItemSpawnDelaySeconds = 10f;
+    private const int ItemCount = 6;
+
     public float minItemSeparationMeters = 25f;
 
     private float lastGpsUpdate = 0;
     private MapView? mapView;
     private List<Item>? nearbyItems;
-    private GeolocationService geoSvc;
+    private GeolocationService? geoSvc;
     public static GpsMapLogic? Instance { get; private set; }
 
     void Awake()
@@ -41,13 +49,28 @@ public class GpsMapLogic : MonoBehaviour
 
     void Update()
     {
-        if (Time.time - lastGpsUpdate >= 3)
+        // Until GPS has a fix, lastData is 0°, 0°: don't move the player there.
+        if (geoSvc == null || geoSvc.GetStatus() != LocationServiceStatus.Running)
+            return;
+
+        if (Time.time - lastGpsUpdate >= GpsUpdateIntervalSeconds)
         {
             var location = geoSvc.GetLocation();
             UpdatePlayerLocationOnMap(location);
             CheckItemCollisions(location);
             lastGpsUpdate = Time.time;
         }
+    }
+
+    void OnApplicationPause(bool pause)
+    {
+        if (geoSvc == null)
+            return;
+
+        if (pause)
+            geoSvc.Shutdown();
+        else
+            geoSvc.Resume();
     }
 
     private void CheckItemCollisions(Location playerLocation)
@@ -58,9 +81,18 @@ public class GpsMapLogic : MonoBehaviour
         {
             var item = nearbyItems[index];
 
-            if (item.DistanceFromMeters(playerLocation) >= 10)
+            if (item.DistanceFromMeters(playerLocation) >= PickupRadiusMeters)
             {
                 index++;
+                continue;
+            }
+
+            nearbyItems.RemoveAt(index);
+            mapView!.RemoveMarker(item.Location);
+
+            if (item is EnemyItem enemy)
+            {
+                OnEnemyGreet(enemy);
                 continue;
             }
 
@@ -76,12 +108,10 @@ public class GpsMapLogic : MonoBehaviour
             {
                 OnPowerupPickup(powerup);
             }
-            else if (item is EnemyItem enemy)
-            {
-                OnEnemyGreet(enemy);
-            }
 
-            nearbyItems.RemoveAt(index);
+            // The AR scene is loading now. Stop here, so a second item in range
+            // doesn't overwrite PendingARItem and load the scene again.
+            return;
         }
     }
 
@@ -90,14 +120,15 @@ public class GpsMapLogic : MonoBehaviour
     /// </summary>
     public void ActivateSkillOnClick()
     {
-        if (!PlayerStats.TryUseItem(PlayerStats.FreezeBoost))
-            return;
-
         if (nearbyItems is null)
             return;
 
         var enemies = nearbyItems.FindAll(i => i is EnemyItem);
         if (enemies.Count == 0)
+            return;
+
+        // Boost sa minie, iba ak je naozaj koho zmraziť.
+        if (!PlayerStats.TryUseItem(PlayerStats.FreezeBoost))
             return;
 
         var enemy = enemies[Random.Range(0, enemies.Count)];
@@ -147,9 +178,9 @@ public class GpsMapLogic : MonoBehaviour
 
     private void PrepareNearbyObjects()
     {
-        var itemSpawner = new GeolocationBasedItemSpawner(geoSvc, minItemSeparationMeters);
+        var itemSpawner = new GeolocationBasedItemSpawner(geoSvc!, minItemSeparationMeters);
 
-        nearbyItems = itemSpawner.SpawnItems(6);
+        nearbyItems = itemSpawner.SpawnItems(ItemCount);
         nearbyItems.ForEach(i =>
         {
             if (i is KeyItem)
@@ -173,7 +204,34 @@ public class GpsMapLogic : MonoBehaviour
 
     private void FirstTimeInitialization()
     {
-        geoSvc = new();
-        Invoke(nameof(PrepareNearbyObjects), 10f);
+        StartCoroutine(StartGpsAndSpawnItems());
+    }
+
+    /// <summary>
+    /// Asks for location access if needed, starts GPS once it's allowed and turned on, and spawns
+    /// the items once GPS has a fix (and at least <see cref="ItemSpawnDelaySeconds"/> have passed),
+    /// so they are placed around the player and not around 0°, 0°.
+    /// </summary>
+    private IEnumerator StartGpsAndSpawnItems()
+    {
+        float earliestSpawnTime = Time.time + ItemSpawnDelaySeconds;
+
+        if (!Permission.HasUserAuthorizedPermission(Permission.FineLocation))
+            Permission.RequestUserPermission(Permission.FineLocation);
+
+        if (!Permission.HasUserAuthorizedPermission(Permission.FineLocation) || !Input.location.isEnabledByUser)
+        {
+            Debug.LogWarning("GpsMapLogic: waiting for location permission and location services to be turned on.");
+
+            while (!Permission.HasUserAuthorizedPermission(Permission.FineLocation) || !Input.location.isEnabledByUser)
+                yield return new WaitForSecondsRealtime(1f);
+        }
+
+        geoSvc = new GeolocationService();
+
+        while (geoSvc.GetStatus() != LocationServiceStatus.Running || Time.time < earliestSpawnTime)
+            yield return null;
+
+        PrepareNearbyObjects();
     }
 }

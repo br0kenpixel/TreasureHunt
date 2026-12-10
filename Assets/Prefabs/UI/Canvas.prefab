@@ -2978,7 +2978,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2395a1f516d2d1849b5a51d5e175289c, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TextFFader
+  m_EditorClassIdentifier: Assembly-CSharp::TextFader
   speed: 2
 --- !u!1 &4063115810547207220
 GameObject:

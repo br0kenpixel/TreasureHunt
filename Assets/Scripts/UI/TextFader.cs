@@ -2,7 +2,7 @@ using TMPro;
 using UnityEngine;
 
 [RequireComponent(typeof(TMP_Text))]
-public class TextFFader : MonoBehaviour
+public class TextFader : MonoBehaviour
 {
     private TMP_Text textComp;
 
